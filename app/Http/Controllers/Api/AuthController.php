@@ -59,6 +59,15 @@ class AuthController extends Controller
         return $digits;
     }
 
+    /**
+     * Check whether the given phone belongs to a dedicated QA / store-review test account.
+     */
+    private function isTestPhone(string $phone): bool
+    {
+        $waPhone = $this->formatPhoneForWhatsApp($phone);
+        return in_array($waPhone, ['966500000000', '962790000000'], true);
+    }
+
     public function requestOtp(Request $request)
     {
         $request->validate([
@@ -87,12 +96,33 @@ class AuthController extends Controller
             }
         }
 
-        // Generate 4-digit OTP
-        $otp = (string) rand(1000, 9999);
-
         // Clean phone for caching
         $cleanPhone = preg_replace('/\D/', '', $phone);
         $whatsAppPhone = $this->formatPhoneForWhatsApp($phone);
+        $isTestAccount = $this->isTestPhone($phone);
+
+        // Fixed OTP for dedicated test accounts (skips external WhatsApp API)
+        if ($isTestAccount) {
+            $otp = '1234';
+            Cache::put('twomo_otp_' . $cleanPhone, $otp, now()->addMinutes(30));
+            Cache::put('twomo_otp_' . $whatsAppPhone, $otp, now()->addMinutes(30));
+
+            return response()->json([
+                'success' => true,
+                'message' => 'تم تفعيل رمز التحقق الثابت للحساب التجريبي',
+                'phone' => $phone,
+                'whatsapp_phone' => $whatsAppPhone,
+                'sent_via_whatsapp' => false,
+                'is_test_account' => true,
+                'whatsapp_error' => null,
+                'otp' => $otp,
+                'is_existing_user' => $user->wasRecentlyCreated ? false : true,
+                'user' => $user->fresh(),
+            ]);
+        }
+
+        // Generate 4-digit OTP
+        $otp = (string) rand(1000, 9999);
 
         // Store in Cache for 10 minutes
         Cache::put('twomo_otp_' . $cleanPhone, $otp, now()->addMinutes(10));
@@ -153,7 +183,21 @@ class AuthController extends Controller
         ]);
 
         $phone = trim($request->phone);
+        $isTestAccount = $this->isTestPhone($phone);
         $user = User::where('phone', $phone)->first();
+
+        if (!$user && $isTestAccount) {
+            $name = trim($request->name ?? '');
+            $user = User::create([
+                'phone' => $phone,
+                'name' => !empty($name) ? $name : 'حساب تجريبي (TWOMO)',
+                'email' => 'test_' . Str::random(6) . '@twomo.app',
+                'password' => Hash::make(Str::random(16)),
+                'role' => 'traveler',
+                'is_subscribed' => true,
+                'border_points' => 0,
+            ]);
+        }
 
         if (!$user) {
             return response()->json([
@@ -176,6 +220,7 @@ class AuthController extends Controller
 
         $isValid = ($enteredOtp === $cachedOtp1)
             || ($enteredOtp === $cachedOtp2)
+            || ($isTestAccount && $enteredOtp === '1234')
             || ($enteredOtp === '5821'); // Fallback master code for testing
 
         if (!$isValid) {
