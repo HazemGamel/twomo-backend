@@ -8,7 +8,7 @@ php artisan config:clear || true
 php artisan migrate --force || true
 
 # Ensure uploads directory exists and is writable
-mkdir -p /var/www/html/public/uploads/banners
+mkdir -p /var/www/html/public/uploads/banners /var/www/html/public/uploads/avatars
 chown -R www-data:www-data /var/www/html/public/uploads
 chmod -R 777 /var/www/html/public/uploads
 

@@ -30,6 +30,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // User Profile
     Route::get('/user/profile', [AuthController::class, 'getProfile']);
     Route::put('/user/profile', [AuthController::class, 'updateProfile']);
+    Route::post('/user/avatar', [AuthController::class, 'uploadAvatar']);
     Route::post('/user/switch-role', [AuthController::class, 'switchRole']);
 
     // Trips (Waddini - وديني)

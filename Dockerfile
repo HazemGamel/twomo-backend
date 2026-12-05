@@ -37,7 +37,7 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction
 
 # Create database folder and sqlite file safely
 RUN mkdir -p /var/www/html/database && touch /var/www/html/database/database.sqlite
-RUN mkdir -p /var/www/html/public/uploads/banners
+RUN mkdir -p /var/www/html/public/uploads/banners /var/www/html/public/uploads/avatars
 RUN mkdir -p /var/www/html/storage/framework/views /var/www/html/storage/framework/cache /var/www/html/storage/framework/sessions /var/www/html/storage/logs /var/www/html/bootstrap/cache
 
 # Set permissions

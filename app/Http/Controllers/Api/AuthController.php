@@ -287,6 +287,35 @@ class AuthController extends Controller
         ]);
     }
 
+    public function uploadAvatar(Request $request)
+    {
+        $request->validate([
+            'avatar' => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
+        ]);
+
+        $user = $request->user();
+        $file = $request->file('avatar');
+        $ext = $file->getClientOriginalExtension() ?: 'jpg';
+        $filename = 'avatar_' . $user->id . '_' . time() . '.' . $ext;
+        $destinationPath = public_path('uploads/avatars');
+
+        if (!is_dir($destinationPath)) {
+            @mkdir($destinationPath, 0777, true);
+        }
+
+        $file->move($destinationPath, $filename);
+        $avatarUrl = 'https://twomo-api.onrender.com/uploads/avatars/' . $filename;
+
+        $user->update(['avatar' => $avatarUrl]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم تحديث الصورة الشخصية بنجاح',
+            'avatar' => $avatarUrl,
+            'user' => $user->fresh(),
+        ]);
+    }
+
     public function switchRole(Request $request)
     {
         $user = $request->user();
