@@ -70,6 +70,39 @@
         </div>
     </div>
 
+    <!-- Subscriptions & Moyasar Quick Overview -->
+    <div class="bg-brand-card rounded-3xl border border-brand-border p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div class="flex flex-wrap items-center gap-6">
+            <div>
+                <div class="text-xs text-gray-400 font-bold mb-1">إيرادات الاشتراكات</div>
+                <div class="text-xl font-black text-brand-green">{{ number_format($totalRevenue ?? 0, 2) }} ر.س</div>
+            </div>
+            <div class="h-8 w-px bg-brand-border hidden sm:block"></div>
+            <div>
+                <div class="text-xs text-gray-400 font-bold mb-1">الفترة المجانية (Trial)</div>
+                <div class="text-xl font-black text-blue-400">{{ $trialUsersCount ?? 0 }}</div>
+            </div>
+            <div class="h-8 w-px bg-brand-border hidden sm:block"></div>
+            <div>
+                <div class="text-xs text-gray-400 font-bold mb-1">مشتركين مدفوعين</div>
+                <div class="text-xl font-black text-emerald-400">{{ $paidUsersCount ?? 0 }}</div>
+            </div>
+            <div class="h-8 w-px bg-brand-border hidden sm:block"></div>
+            <div>
+                <div class="text-xs text-gray-400 font-bold mb-1">اشتراكات منتهية</div>
+                <div class="text-xl font-black text-red-400">{{ $expiredUsersCount ?? 0 }}</div>
+            </div>
+        </div>
+        <div class="flex gap-2">
+            <a href="{{ route('admin.users') }}" class="px-4 py-2 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/30 text-xs font-bold hover:bg-blue-500/20 transition">
+                التحكم باشتراكات المستخدمين
+            </a>
+            <a href="{{ route('admin.subscriptions') }}" class="px-4 py-2 rounded-xl bg-brand-green/10 text-brand-green border border-brand-green/30 text-xs font-bold hover:bg-brand-green/20 transition">
+                سجل الدفع ومفاتيح ميسّر
+            </a>
+        </div>
+    </div>
+
     <!-- Live Border Status Control Cards -->
     <div class="bg-brand-card rounded-3xl border border-brand-border p-6">
         <div class="flex justify-between items-center mb-6">

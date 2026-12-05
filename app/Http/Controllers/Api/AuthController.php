@@ -87,7 +87,9 @@ class AuthController extends Controller
                 'email' => 'user_' . Str::random(6) . '@twomo.app',
                 'password' => Hash::make(Str::random(16)),
                 'role' => 'traveler',
-                'is_subscribed' => true,
+                'is_subscribed' => false,
+                'subscription_status' => 'none',
+                'has_used_trial' => false,
                 'border_points' => 0,
             ]);
         } else {
@@ -194,7 +196,9 @@ class AuthController extends Controller
                 'email' => 'test_' . Str::random(6) . '@twomo.app',
                 'password' => Hash::make(Str::random(16)),
                 'role' => 'traveler',
-                'is_subscribed' => true,
+                'is_subscribed' => false,
+                'subscription_status' => 'none',
+                'has_used_trial' => false,
                 'border_points' => 0,
             ]);
         }
@@ -236,20 +240,26 @@ class AuthController extends Controller
 
         // Generate Sanctum access token
         $token = $user->createToken('twomo_auth_token')->plainTextToken;
+        $subscriptionState = $user->resolveSubscriptionState();
 
         return response()->json([
             'success' => true,
             'message' => 'تم تسجيل الدخول بنجاح',
             'token' => $token,
+            'subscription' => $subscriptionState,
             'user' => $user->fresh(),
         ]);
     }
 
     public function getProfile(Request $request)
     {
+        $user = $request->user();
+        $subscriptionState = $user->resolveSubscriptionState();
+
         return response()->json([
             'success' => true,
-            'user' => $request->user(),
+            'subscription' => $subscriptionState,
+            'user' => $user->fresh(),
         ]);
     }
 

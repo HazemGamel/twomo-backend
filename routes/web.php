@@ -17,6 +17,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/users', [AdminDashboardController::class, 'users'])->name('users');
     Route::post('/users/{id}/toggle', [AdminDashboardController::class, 'toggleUserStatus'])->name('users.toggle');
+    Route::post('/users/{id}/subscription', [AdminDashboardController::class, 'updateUserSubscription'])->name('users.subscription');
+    Route::get('/subscriptions', [AdminDashboardController::class, 'subscriptions'])->name('subscriptions');
+    Route::post('/subscriptions/settings', [AdminDashboardController::class, 'saveMoyasarSettings'])->name('subscriptions.settings');
     Route::get('/trips', [AdminDashboardController::class, 'trips'])->name('trips');
     Route::get('/shipments', [AdminDashboardController::class, 'shipments'])->name('shipments');
     

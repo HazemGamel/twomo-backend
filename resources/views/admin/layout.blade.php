@@ -61,6 +61,9 @@
                 <a href="{{ route('admin.users') }}" class="text-sm font-bold text-gray-300 hover:text-brand-green transition flex items-center gap-2">
                     <i class="fa-solid fa-users"></i> المستخدمين
                 </a>
+                <a href="{{ route('admin.subscriptions') }}" class="text-sm font-bold text-gray-300 hover:text-brand-green transition flex items-center gap-2">
+                    <i class="fa-solid fa-credit-card"></i> الاشتراكات والدفع
+                </a>
                 <a href="{{ route('admin.trips') }}" class="text-sm font-bold text-gray-300 hover:text-brand-green transition flex items-center gap-2">
                     <i class="fa-solid fa-route"></i> الرحلات
                 </a>

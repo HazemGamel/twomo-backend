@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\BorderStatusController;
 use App\Http\Controllers\Api\BannerController;
+use App\Http\Controllers\Api\SubscriptionController;
 
 // ---------------- Public Routes ----------------
 Route::prefix('auth')->group(function () {
@@ -18,6 +19,7 @@ Route::prefix('auth')->group(function () {
 });
 
 Route::get('/banners', [BannerController::class, 'index']);
+Route::get('/subscription/plans', [SubscriptionController::class, 'plans']);
 Route::get('/borders/status', [BorderStatusController::class, 'index']);
 Route::get('/shipments/track/{code}', [ShipmentController::class, 'track']);
 Route::get('/trips', [TripController::class, 'index']);
@@ -59,4 +61,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Borders Crowdsourcing Report
     Route::post('/borders/report', [BorderStatusController::class, 'report']);
+
+    // Subscriptions & Payments (Moyasar / Apple Pay / Google Pay)
+    Route::get('/subscription/status', [SubscriptionController::class, 'status']);
+    Route::post('/subscription/start-trial', [SubscriptionController::class, 'startTrial']);
+    Route::post('/subscription/pay', [SubscriptionController::class, 'pay']);
 });

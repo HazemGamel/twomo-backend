@@ -9,7 +9,7 @@
             <h1 class="text-2xl font-black text-white flex items-center gap-2">
                 <i class="fa-solid fa-users text-blue-400"></i> قائمة مستخدمي التطبيق ({{ $users->total() }})
             </h1>
-            <p class="text-sm text-gray-400 mt-1">عرض وتفاصيل أصحاب السيارات والمسافرين وحالة الحسابات</p>
+            <p class="text-sm text-gray-400 mt-1">عرض وتفاصيل أصحاب السيارات والمسافرين والتحكم الفوري بحالة الاشتراك لاختبار الدفع</p>
         </div>
 
         <!-- Filter & Search -->
@@ -36,46 +36,105 @@
                         <th class="p-4">المستخدم</th>
                         <th class="p-4">الجوال</th>
                         <th class="p-4">الدور</th>
-                        <th class="p-4">بيانات المركبة</th>
-                        <th class="p-4">نقاط المنافذ</th>
-                        <th class="p-4">الحالة</th>
-                        <th class="p-4">إجراء</th>
+                        <th class="p-4">الاشتراك والبطاقة</th>
+                        <th class="p-4">النقاط</th>
+                        <th class="p-4">التوثيق</th>
+                        <th class="p-4">التحكم بالاشتراك (للاختبار والإدارة)</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-brand-border/40 text-gray-200">
                     @forelse($users as $u)
+                        @php
+                            $subStatus = $u->subscription_status ?? 'none';
+                            $endDate = $subStatus === 'trial' ? ($u->trial_ends_at ?? $u->subscription_ends_at) : $u->subscription_ends_at;
+                        @endphp
                         <tr class="hover:bg-brand-dark/30 transition">
                             <td class="p-4 text-gray-500 font-mono">{{ $u->id }}</td>
-                            <td class="p-4 font-bold text-white">{{ $u->name }}</td>
-                            <td class="p-4 font-mono text-gray-400">{{ $u->phone }}</td>
+                            <td class="p-4">
+                                <div class="font-bold text-white">{{ $u->name }}</div>
+                                @if($u->car_model)
+                                    <div class="text-[10px] text-gray-400">{{ $u->car_model }} • {{ $u->car_plate }}</div>
+                                @endif
+                            </td>
+                            <td class="p-4 font-mono text-gray-400" dir="ltr">{{ $u->phone }}</td>
                             <td class="p-4">
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-bold {{ $u->role == 'owner' ? 'bg-brand-green/10 text-brand-green border border-brand-green/30' : 'bg-brand-gold/10 text-brand-gold border border-brand-gold/30' }}">
                                     {{ $u->role == 'owner' ? 'صاحب سيارة' : 'مسافر' }}
                                 </span>
                             </td>
-                            <td class="p-4 text-gray-400">
-                                @if($u->car_model)
-                                    <div>{{ $u->car_model }}</div>
-                                    <div class="text-[10px] text-gray-500 font-mono">{{ $u->car_plate }}</div>
+                            <td class="p-4">
+                                @if($subStatus === 'trial')
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">
+                                        شهر مجاني (Trial)
+                                    </span>
+                                @elseif($subStatus === 'active')
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                        مشترك ({{ $u->subscription_plan }})
+                                    </span>
+                                @elseif($subStatus === 'expired')
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-500/15 text-red-400 border border-red-500/30">
+                                        منتهي (مقفل للدفع)
+                                    </span>
                                 @else
-                                    <span class="text-gray-600">-</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-500/15 text-gray-400">
+                                        لم يربط بطاقة
+                                    </span>
+                                @endif
+                                @if($endDate)
+                                    <div class="text-[10px] text-gray-400 mt-1 font-mono">ينتهي: {{ $endDate->format('Y-m-d') }}</div>
+                                @endif
+                                @if($u->card_last4)
+                                    <div class="text-[10px] text-brand-gold mt-0.5 font-mono">
+                                        <i class="fa-regular fa-credit-card"></i> {{ strtoupper($u->card_brand ?? 'CARD') }} •••• {{ $u->card_last4 }}
+                                    </div>
                                 @endif
                             </td>
                             <td class="p-4">
-                                <span class="text-brand-gold font-bold">{{ $u->border_points ?? 0 }}</span> نقطة
-                            </td>
-                            <td class="p-4">
-                                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold {{ $u->is_verified ? 'text-emerald-400 bg-emerald-500/10' : 'text-gray-400 bg-gray-500/10' }}">
-                                    {{ $u->is_verified ? 'موثق' : 'عادي' }}
-                                </span>
+                                <span class="text-brand-gold font-bold">{{ $u->border_points ?? 0 }}</span>
                             </td>
                             <td class="p-4">
                                 <form action="{{ route('admin.users.toggle', $u->id) }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="text-xs px-2.5 py-1 rounded-lg border {{ $u->is_verified ? 'border-amber-500/30 text-amber-400 hover:bg-amber-500/10' : 'border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10' }}">
-                                        {{ $u->is_verified ? 'إلغاء التوثيق' : 'توثيق الحساب' }}
+                                    <button type="submit" class="text-[11px] px-2.5 py-1 rounded-lg border {{ $u->is_verified ? 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10' : 'border-gray-500/30 text-gray-400 hover:bg-gray-500/10' }}">
+                                        {{ $u->is_verified ? 'موثق ✓' : 'توثيق' }}
                                     </button>
                                 </form>
+                            </td>
+                            <td class="p-4">
+                                <div class="flex flex-wrap gap-1.5">
+                                    <form action="{{ route('admin.users.subscription', $u->id) }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="action" value="expire">
+                                        <button type="submit" title="إنهاء الاشتراك فوراً لاختبار شاشة الدفع في التطبيق"
+                                            class="text-[11px] px-2 py-1 rounded-lg bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 font-bold">
+                                            إنهاء للاختبار
+                                        </button>
+                                    </form>
+                                    <form action="{{ route('admin.users.subscription', $u->id) }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="action" value="activate_trial">
+                                        <button type="submit"
+                                            class="text-[11px] px-2 py-1 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/30 hover:bg-blue-500/20 font-bold">
+                                            شهر مجاني
+                                        </button>
+                                    </form>
+                                    <form action="{{ route('admin.users.subscription', $u->id) }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="action" value="activate_paid">
+                                        <button type="submit"
+                                            class="text-[11px] px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 font-bold">
+                                            تفعيل 30 يوم
+                                        </button>
+                                    </form>
+                                    <form action="{{ route('admin.users.subscription', $u->id) }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="action" value="reset">
+                                        <button type="submit" title="تصفير الاشتراك والبطاقة للعودة كحساب جديد"
+                                            class="text-[11px] px-2 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 hover:bg-amber-500/20 font-bold">
+                                            تصفير
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @empty

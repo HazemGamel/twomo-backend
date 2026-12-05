@@ -8,8 +8,11 @@ use App\Models\TripBooking;
 use App\Models\Shipment;
 use App\Models\Banner;
 use App\Models\BorderStatus;
+use App\Models\Payment;
+use App\Models\AppSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class AdminDashboardController extends Controller
 {
@@ -68,6 +71,10 @@ class AdminDashboardController extends Controller
         $shipmentsCount = Shipment::count();
         $bookingsCount = TripBooking::count();
         $bannersCount = Banner::count();
+        $trialUsersCount = User::where('subscription_status', 'trial')->count();
+        $paidUsersCount = User::where('subscription_status', 'active')->count();
+        $expiredUsersCount = User::where('subscription_status', 'expired')->count();
+        $totalRevenue = Payment::where('status', 'paid')->sum('amount');
 
         $recentTrips = Trip::with('driver')->orderBy('created_at', 'desc')->take(6)->get();
         $recentUsers = User::orderBy('created_at', 'desc')->take(6)->get();
@@ -82,6 +89,10 @@ class AdminDashboardController extends Controller
             'shipmentsCount',
             'bookingsCount',
             'bannersCount',
+            'trialUsersCount',
+            'paidUsersCount',
+            'expiredUsersCount',
+            'totalRevenue',
             'recentTrips',
             'recentUsers',
             'borders'
@@ -119,6 +130,138 @@ class AdminDashboardController extends Controller
         $user->save();
 
         return back()->with('success', 'تم تحديث حالة المستخدم بنجاح.');
+    }
+
+    // Update User Subscription (Activate Trial / Paid / Expire / Reset for testing)
+    public function updateUserSubscription(Request $request, $id)
+    {
+        if (!$this->checkAuth($request))
+            return redirect()->route('admin.login');
+
+        $user = User::findOrFail($id);
+        $action = $request->input('action');
+
+        if ($action === 'activate_trial') {
+            $end = now()->addDays(30);
+            $user->update([
+                'subscription_status' => 'trial',
+                'subscription_plan' => 'free_trial',
+                'has_used_trial' => true,
+                'trial_ends_at' => $end,
+                'subscription_ends_at' => $end,
+                'is_subscribed' => true,
+            ]);
+            return back()->with('success', "تم تفعيل الشهر المجاني للمستخدم ({$user->name}) لمدة 30 يوماً.");
+        }
+
+        if ($action === 'activate_paid') {
+            $end = now()->addDays(30);
+            $user->update([
+                'subscription_status' => 'active',
+                'subscription_plan' => '30_days',
+                'has_used_trial' => true,
+                'subscription_ends_at' => $end,
+                'is_subscribed' => true,
+            ]);
+            Payment::create([
+                'user_id' => $user->id,
+                'plan_id' => '30_days',
+                'amount' => 39.00,
+                'currency' => 'SAR',
+                'payment_method' => 'admin_manual',
+                'moyasar_payment_id' => 'adm_' . Str::upper(Str::random(10)),
+                'status' => 'paid',
+                'is_sandbox' => true,
+                'card_brand' => $user->card_brand ?? 'admin',
+                'card_last4' => $user->card_last4,
+                'notes' => 'تفعيل يدوي من لوحة التحكم (باقة 30 يوم)',
+            ]);
+            return back()->with('success', "تم تفعيل باقة 30 يوم المدفوعة للمستخدم ({$user->name}).");
+        }
+
+        if ($action === 'expire') {
+            $past = now()->subDay();
+            $user->update([
+                'subscription_status' => 'expired',
+                'has_used_trial' => true,
+                'trial_ends_at' => $past,
+                'subscription_ends_at' => $past,
+                'is_subscribed' => false,
+            ]);
+            return back()->with('success', "تم إنهاء اشتراك ({$user->name})! سيظهر له الآن تنبيه الدفع عند فتح التطبيق.");
+        }
+
+        if ($action === 'reset') {
+            $user->update([
+                'subscription_status' => 'none',
+                'subscription_plan' => null,
+                'has_used_trial' => false,
+                'trial_ends_at' => null,
+                'subscription_ends_at' => null,
+                'is_subscribed' => false,
+                'card_token' => null,
+                'card_brand' => null,
+                'card_last4' => null,
+                'card_holder_name' => null,
+                'card_expiry' => null,
+            ]);
+            return back()->with('success', "تمت إعادة تعيين حساب ({$user->name}) كحساب جديد لتجربة ربط البطاقة والشهر المجاني.");
+        }
+
+        return back()->with('error', 'إجراء غير معروف.');
+    }
+
+    // Subscriptions & Payments Management Page
+    public function subscriptions(Request $request)
+    {
+        if (!$this->checkAuth($request))
+            return redirect()->route('admin.login');
+
+        $payments = Payment::with('user')->orderBy('created_at', 'desc')->paginate(20);
+        $trialUsersCount = User::where('subscription_status', 'trial')->count();
+        $paidUsersCount = User::where('subscription_status', 'active')->count();
+        $expiredUsersCount = User::where('subscription_status', 'expired')->count();
+        $noneUsersCount = User::where('subscription_status', 'none')->orWhereNull('subscription_status')->count();
+        $totalRevenue = Payment::where('status', 'paid')->sum('amount');
+
+        $moyasarMode = AppSetting::getValue('moyasar_mode', env('MOYASAR_MODE', 'sandbox'));
+        $moyasarPublishable = AppSetting::getValue('moyasar_publishable_key', env('MOYASAR_PUBLISHABLE_KEY', 'pk_test_twomo_sandbox_placeholder'));
+        $moyasarSecret = AppSetting::getValue('moyasar_secret_key', env('MOYASAR_SECRET_KEY', ''));
+
+        return view('admin.subscriptions', compact(
+            'payments',
+            'trialUsersCount',
+            'paidUsersCount',
+            'expiredUsersCount',
+            'noneUsersCount',
+            'totalRevenue',
+            'moyasarMode',
+            'moyasarPublishable',
+            'moyasarSecret'
+        ));
+    }
+
+    // Save Moyasar Keys & Mode from Dashboard
+    public function saveMoyasarSettings(Request $request)
+    {
+        if (!$this->checkAuth($request))
+            return redirect()->route('admin.login');
+
+        $request->validate([
+            'moyasar_mode' => 'required|in:sandbox,live',
+            'moyasar_publishable_key' => 'nullable|string|max:255',
+            'moyasar_secret_key' => 'nullable|string|max:255',
+        ]);
+
+        AppSetting::setValue('moyasar_mode', $request->moyasar_mode);
+        if ($request->filled('moyasar_publishable_key')) {
+            AppSetting::setValue('moyasar_publishable_key', trim($request->moyasar_publishable_key));
+        }
+        if ($request->filled('moyasar_secret_key')) {
+            AppSetting::setValue('moyasar_secret_key', trim($request->moyasar_secret_key));
+        }
+
+        return back()->with('success', 'تم حفظ إعدادات بوابة ميسّر (Moyasar) بنجاح!');
     }
 
     // Trips List
