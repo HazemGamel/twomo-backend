@@ -3,10 +3,22 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminDashboardController;
 
-// Redirect root to Admin Dashboard
+// Official TWOMO Website & Legal Pages
 Route::get('/', function () {
-    return redirect()->route('admin.login');
-});
+    return response()->file(public_path('twomo-site/index.html'));
+})->name('site.home');
+
+Route::get('/privacy', function () {
+    return response()->file(public_path('twomo-site/privacy.html'));
+})->name('site.privacy');
+
+Route::get('/terms', function () {
+    return response()->file(public_path('twomo-site/terms.html'));
+})->name('site.terms');
+
+Route::get('/refund', function () {
+    return response()->file(public_path('twomo-site/refund.html'));
+})->name('site.refund');
 
 // Admin Panel Routes
 Route::prefix('admin')->name('admin.')->group(function () {

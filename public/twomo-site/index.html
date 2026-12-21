@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تومو (twomo) | منصة التنسيق والسفر عبر الحدود</title>
+  <meta
+    name="description"
+    content="تطبيق ومنصة تومو (twomo) — منصة تقنية سحابية ذكية لتنسيق الرحلات والأمانات الشخصية ومتابعة حالة المنافذ بين المملكة العربية السعودية والأردن، تابعة لمؤسسة ميم تيم للاتصالات وتقنية المعلومات."
+  />
+  <meta property="og:title" content="تومو (twomo) | منصة التنسيق والسفر عبر الحدود" />
+  <meta property="og:description" content="رفيق السفر الأول عبر الحدود بين السعودية والأردن — رحلات ودّيني، شحنات وصّيني، وحالة المنافذ المباشرة." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Background Orbs & Grid -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Floating Pill Navbar -->
+  <header class="navbar-wrap" id="navbar">
+    <div class="container">
+      <div class="navbar-pill">
+        <a href="#hero" class="brand" aria-label="twomo Home">
+          <div class="brand-mark twomo-mark">
+            <img src="logo.png" alt="twomo Logo" class="brand-logo-img twomo-logo-contain" />
+          </div>
+          <div class="brand-text">
+            <span class="brand-name" data-i18n="brandName">twomo | تومو</span>
+            <span class="brand-sub" data-i18n="brandSub">منصة التنسيق والسفر عبر الحدود</span>
+          </div>
+        </a>
+
+        <nav class="nav-links" id="navLinks" aria-label="Primary Navigation">
+          <a href="#features" data-i18n="navFeatures">المميزات</a>
+          <a href="#borders" data-i18n="navBorders">المنافذ</a>
+          <a href="#pricing" data-i18n="navPricing">الباقات والأسعار</a>
+          <a href="#process" data-i18n="navProcess">كيف يعمل؟</a>
+          <a href="#credentials" data-i18n="navCredentials">السجل التجاري</a>
+          <a href="#feedback" data-i18n="navFeedback">التقييمات</a>
+          <a href="#contact" data-i18n="navContact">تواصل معنا</a>
+        </nav>
+
+        <div class="nav-actions">
+          <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch Language">
+            <span class="lang-dot"></span>
+            <span id="langLabel">EN</span>
+          </button>
+          <a href="#pricing" class="btn btn-glow btn-sm nav-cta" data-i18n="navCta">ابدأ شهرك المجاني</a>
+          <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle Menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+      <div class="container hero-layout hero-centered">
+        <div class="hero-content reveal">
+          <div class="hero-brand-emblem twomo-hero-emblem">
+            <img src="logo.png" alt="twomo تومو" />
+          </div>
+          <div class="hero-chip">
+            <span class="pulse-ring"></span>
+            <span data-i18n="heroBadge">منصة تومو (twomo) — المملكة العربية السعودية ⇋ الأردن</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span data-i18n="heroTitlePre">رفيق السفر الأول عبر الحدود</span>
+            <span class="gradient-text" data-i18n="heroTitleAccent">رحلات موثوقة وتوصيل أمانات بأمان</span>
+          </h1>
+
+          <p class="hero-desc" data-i18n="heroDesc">
+            منصة وتطبيق تومو (twomo) — إحدى منصات مؤسسة ميم تيم للاتصالات وتقنية المعلومات: نجمع أصحاب السيارات والمسافرين ومرسلي الأمانات في تجربة ذكية وموثوقة عبر المنافذ البرية.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#pricing" class="btn btn-glow" data-i18n="heroPrimaryCta">استعرض الباقات (أول شهر مجاناً)</a>
+            <a href="#features" class="btn btn-glass" data-i18n="heroSecondaryCta">اكتشف مميزات التطبيق</a>
+          </div>
+
+          <div class="hero-stats-bar">
+            <div class="stat-pill">
+              <strong class="stat-num">30</strong>
+              <span data-i18n="metricTrial">يوماً تجربة مجانية</span>
+            </div>
+            <div class="stat-pill">
+              <strong class="stat-num">3</strong>
+              <span data-i18n="metricBorders">منافذ دولية مدعومة</span>
+            </div>
+            <div class="stat-pill">
+              <strong class="stat-num">7049946739</strong>
+              <span data-i18n="metricCr">الرقم الوطني الموحد للمؤسسة</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tech Marquee -->
+      <div class="marquee-strip" aria-hidden="true">
+        <div class="marquee-track">
+          <span>twomo PLATFORM</span>
+          <span>•</span>
+          <span>ودّيني — تنسيق الرحلات</span>
+          <span>•</span>
+          <span>وصّيني — شحن الأمانات</span>
+          <span>•</span>
+          <span>حالة المنافذ المباشرة</span>
+          <span>•</span>
+          <span>MOYASAR SECURE PAY</span>
+          <span>•</span>
+          <span>twomo PLATFORM</span>
+          <span>•</span>
+          <span>ودّيني — تنسيق الرحلات</span>
+          <span>•</span>
+          <span>وصّيني — شحن الأمانات</span>
+          <span>•</span>
+          <span>حالة المنافذ المباشرة</span>
+          <span>•</span>
+          <span>MOYASAR SECURE PAY</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- About TWOMO Platform -->
+    <section class="section portfolio-section" id="features">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow" data-i18n="portEyebrow">عن تطبيق تومو</span>
+          <h2 class="section-title" data-i18n="portTitle">منصة متكاملة للتنسيق المباشر بين السعودية والأردن</h2>
+        </div>
+
+        <div class="flagship-card flagship-single reveal">
+          <div class="flagship-info">
+            <div class="flagship-badges">
+              <span class="tag-emerald" data-i18n="twomoTag1">منصة سحابية موثوقة</span>
+            </div>
+
+            <h3 class="flagship-title" data-i18n="twomoTitle">تطبيق ومنصة تومو (twomo)</h3>
+            <p class="flagship-desc" data-i18n="twomoDesc">
+              منصة تقنية سحابية ذكية مصممة لتسهيل التنسيق المباشر والموثوق بين المسافرين، أصحاب السيارات، والراغبين في إرسال الأمانات الشخصية عبر المنافذ البرية بين المملكة العربية السعودية والمملكة الأردنية الهاشمية.
+            </p>
+
+            <div class="flagship-features">
+              <div class="ff-item">
+                <div class="ff-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="M9 12l2 2 4-4" />
+                  </svg>
+                </div>
+                <div>
+                  <h4 data-i18n="twomoF1Title">التحقق والموثوقية</h4>
+                  <p data-i18n="twomoF1Desc">ربط الحسابات برقم الجوال عبر رمز تحقق OTP والتحقق من بيانات أصحاب السيارات والمركبات.</p>
+                </div>
+              </div>
+
+              <div class="ff-item">
+                <div class="ff-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                </div>
+                <div>
+                  <h4 data-i18n="twomoF2Title">تنسيق فوري للرحلات والأمانات</h4>
+                  <p data-i18n="twomoF2Desc">واجهة تفاعلية ودردشة مباشرة تربط أصحاب السيارات بالمسافرين ومرسلي الشحنات بسرعة وأمان.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flagship-stack">
+              <span>iOS &amp; Android</span>
+              <span>OTP Verification</span>
+              <span>Live Border Status</span>
+              <span>Moyasar Payments</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Grid Core Features & Borders -->
+    <section class="section services-section" id="borders">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow" data-i18n="servicesEyebrow">خدمات التطبيق</span>
+          <h2 class="section-title" data-i18n="servicesTitle">كل ما تحتاجه لرحلتك عبر الحدود في تطبيق واحد</h2>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-wide reveal">
+            <div class="bento-head">
+              <span class="bento-num">01</span>
+              <span class="bento-chip" data-i18n="srv1Chip">ودّيني</span>
+            </div>
+            <h3 data-i18n="srv1Title">تنسيق الرحلات المشتركة بين السعودية والأردن</h3>
+            <p data-i18n="srv1Desc">
+              يتيح التطبيق لأصحاب السيارات نشر رحلاتهم وعدد المقاعد المتاحة، ويمكن للمسافرين البحث والحجز والتواصل المباشر عبر المحادثة الفورية داخل التطبيق.
+            </p>
+            <div class="bento-tags">
+              <span data-i18n="srv1Item1">حجز مقاعد فوري</span>
+              <span data-i18n="srv1Item2">محادثة مباشرة</span>
+              <span data-i18n="srv1Item3">تقييمات موثوقة</span>
+            </div>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="bento-head">
+              <span class="bento-num">02</span>
+              <span class="bento-chip" data-i18n="srv2Chip">وصّيني</span>
+            </div>
+            <h3 data-i18n="srv2Title">نقل الأمانات والطرود الشخصية</h3>
+            <p data-i18n="srv2Desc">
+              نظام متكامل لربط مرسلي الطرود بأصحاب السيارات المتجهين إلى نفس المدينة مع كود تتبع فريد لكل شحنة.
+            </p>
+            <div class="bento-tags">
+              <span data-i18n="srv2Item1">تتبع بالكود</span>
+              <span data-i18n="srv2Item2">تسليم موثق</span>
+            </div>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="bento-head">
+              <span class="bento-num">03</span>
+              <span class="bento-chip" data-i18n="srv3Chip">المنافذ المباشرة</span>
+            </div>
+            <h3 data-i18n="srv3Title">متابعة حالة المنافذ البرية لحظياً</h3>
+            <p data-i18n="srv3Desc">
+              تحديثات مباشرة لحركة العبور في المنافذ الثلاثة: الحديثة ⇋ العمري، حالة عمار ⇋ المدورة، والدرة ⇋ العقبة.
+            </p>
+            <div class="bento-tags">
+              <span data-i18n="srv3Item1">بلاغات المسافرين</span>
+              <span data-i18n="srv3Item2">تنبيهات فورية</span>
+            </div>
+          </article>
+
+          <article class="bento-card bento-accent reveal">
+            <div class="bento-head">
+              <span class="bento-num">★</span>
+              <span class="bento-chip" data-i18n="aboutEyebrow">الموثوقية والأمان</span>
+            </div>
+            <h3 data-i18n="aboutTitle">مدعوم من مؤسسة ميم تيم للاتصالات وتقنية المعلومات</h3>
+            <p data-i18n="aboutDesc">
+              كيان سعودي نظامي نشط يعمل وفق أعلى معايير الشفافية وحماية البيانات، مع معالجة جميع المدفوعات إلكترونياً عبر بوابات مرخصة من البنك المركزي السعودي.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing Section (Exact match with app subscriptions) -->
+    <section class="section pricing-section" id="pricing">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow" data-i18n="priceEyebrow">باقات الاشتراك</span>
+          <h2 class="section-title" data-i18n="priceTitle">أسعار واضحة بالريال السعودي — أول شهر مجاناً</h2>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="price-card price-featured reveal">
+            <span class="price-tag" data-i18n="p1Tag">فترة تجريبية</span>
+            <h3 data-i18n="p1Title">أول شهر مجاناً بالكامل</h3>
+            <div class="price-amount"><strong>0</strong> <span data-i18n="currencySar">ر.س</span></div>
+            <p data-i18n="p1Desc">وصول كامل لجميع خدمات التطبيق لمدة 30 يوماً عند ربط وسيلة الدفع بدون خصم أي مبلغ.</p>
+          </article>
+
+          <article class="price-card reveal">
+            <span class="price-tag" data-i18n="p2Tag">رحلات سريعة</span>
+            <h3 data-i18n="p2Title">باقة 10 أيام</h3>
+            <div class="price-amount"><strong>19</strong> <span data-i18n="currencySar">ر.س</span></div>
+            <p data-i18n="p2Desc">مناسبة للرحلات السريعة والمؤقتة مع وصول كامل للرحلات والأمانات والمنافذ.</p>
+          </article>
+
+          <article class="price-card reveal">
+            <span class="price-tag" data-i18n="p3Tag">توفير ممتاز</span>
+            <h3 data-i18n="p3Title">باقة 20 يوم</h3>
+            <div class="price-amount"><strong>29</strong> <span data-i18n="currencySar">ر.س</span></div>
+            <p data-i18n="p3Desc">مثالية للمسافرين المتكررين بين السعودية والأردن مع كامل مميزات التطبيق.</p>
+          </article>
+
+          <article class="price-card reveal">
+            <span class="price-tag" data-i18n="p4Tag">الأكثر اختياراً</span>
+            <h3 data-i18n="p4Title">باقة الشهر (30 يوم)</h3>
+            <div class="price-amount"><strong>39</strong> <span data-i18n="currencySar">ر.س</span></div>
+            <p data-i18n="p4Desc">اشتراك شهري موحد يشمل وصولاً غير محدود لجميع خدمات ودّيني ووصّيني والمنافذ.</p>
+          </article>
+        </div>
+
+        <div class="payment-strip reveal">
+          <span class="payment-strip-label" data-i18n="payStripLabel">وسائل الدفع المعتمدة عبر ميسّر (Moyasar):</span>
+          <div class="payment-badges">
+            <span>مدى | Mada</span>
+            <span>VISA</span>
+            <span>Mastercard</span>
+            <span>Apple Pay</span>
+            <span>Google Pay</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Process Section -->
+    <section class="section process-section" id="process">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow" data-i18n="processEyebrow">كيف يعمل التطبيق؟</span>
+          <h2 class="section-title" data-i18n="processTitle">أربع خطوات بسيطة لبدء رحلتك مع تومو</h2>
+        </div>
+
+        <div class="timeline-grid">
+          <div class="timeline-card reveal">
+            <span class="tl-step">01</span>
+            <h3 data-i18n="step1Title">تسجيل الدخول برقم الجوال</h3>
+            <p data-i18n="step1Desc">أدخل اسمك ورقم جوالك السعودي أو الأردني وتأكيد الحساب عبر رمز التحقق OTP.</p>
+          </div>
+          <div class="timeline-card reveal">
+            <span class="tl-step">02</span>
+            <h3 data-i18n="step2Title">تفعيل الشهر المجاني</h3>
+            <p data-i18n="step2Desc">ربط البطاقة البنكية بأمان بدون خصم أي مبلغ للاستفادة من 30 يوماً مجانية.</p>
+          </div>
+          <div class="timeline-card reveal">
+            <span class="tl-step">03</span>
+            <h3 data-i18n="step3Title">اختر خدمتك</h3>
+            <p data-i18n="step3Desc">احجز رحلة، أضف رحلتك كصاحب سيارة، أرسل أمانة، أو تابع حالة المنافذ المباشرة.</p>
+          </div>
+          <div class="timeline-card reveal">
+            <span class="tl-step">04</span>
+            <h3 data-i18n="step4Title">التواصل والمتابعة</h3>
+            <p data-i18n="step4Desc">تواصل مباشرة عبر الدردشة داخل التطبيق وتابع الإشعارات والتحديثات لحظة بلحظة.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Official Credentials Section -->
+    <section class="section credentials-section" id="credentials">
+      <div class="container">
+        <div class="cred-vault reveal">
+          <div class="cred-vault-left">
+            <div class="verified-pill">
+              <span class="status-dot"></span>
+              <span data-i18n="credBadge">موثق لدى المركز السعودي للأعمال</span>
+            </div>
+            <h2 data-i18n="credTitle">بيانات المنشأة المالكة لتطبيق twomo</h2>
+            <p data-i18n="credDesc">
+              تطبيق ومنصة تومو (twomo) مملوك ومشغّل بالكامل من قِبل مؤسسة ميم تيم للاتصالات وتقنية المعلومات — كيان سعودي نظامي نشط.
+            </p>
+          </div>
+
+          <div class="cred-vault-grid">
+            <div class="vault-cell span-2">
+              <span data-i18n="credNameLabel">اسم المنشأة المالكة</span>
+              <strong data-i18n="credNameVal">مؤسسة ميم تيم للاتصالات وتقنية المعلومات</strong>
+            </div>
+            <div class="vault-cell">
+              <span data-i18n="credNumLabel">الرقم الوطني الموحد</span>
+              <strong class="mono">7049946739</strong>
+            </div>
+            <div class="vault-cell">
+              <span data-i18n="credDateLabel">تاريخ الإصدار</span>
+              <strong class="mono">04/05/2025</strong>
+            </div>
+            <div class="vault-cell">
+              <span data-i18n="credTypeLabel">نوع الكيان</span>
+              <strong data-i18n="credTypeVal">مؤسسة</strong>
+            </div>
+            <div class="vault-cell">
+              <span data-i18n="credStatusLabel">حالة السجل</span>
+              <strong class="active-txt" data-i18n="credStatusVal">نشط ✓</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feedback Section -->
+    <section class="section feedback-section" id="feedback">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow" data-i18n="fbEyebrow">التقييمات والآراء</span>
+          <h2 class="section-title" data-i18n="fbTitle">شاركنا تجربتك مع تطبيق تومو (twomo)</h2>
+        </div>
+
+        <div class="feedback-layout">
+          <form class="glass-form reveal" id="feedbackForm" novalidate>
+            <div class="form-group">
+              <label for="fbName" data-i18n="fbNameLabel">الاسم</label>
+              <input type="text" id="fbName" required data-i18n-placeholder="fbNamePh" placeholder="اسمك" />
+            </div>
+
+            <div class="form-group">
+              <label data-i18n="fbRatingLabel">التقييم</label>
+              <div class="star-picker" id="starPicker" role="radiogroup" aria-label="Rating">
+                <button type="button" class="star-btn active" data-star="1" aria-label="1 star">★</button>
+                <button type="button" class="star-btn active" data-star="2" aria-label="2 stars">★</button>
+                <button type="button" class="star-btn active" data-star="3" aria-label="3 stars">★</button>
+                <button type="button" class="star-btn active" data-star="4" aria-label="4 stars">★</button>
+                <button type="button" class="star-btn active" data-star="5" aria-label="5 stars">★</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="fbComment" data-i18n="fbCommentLabel">رأيك وملاحظاتك</label>
+              <textarea id="fbComment" rows="3" required data-i18n-placeholder="fbCommentPh" placeholder="اكتب انطباعك عن تطبيق تومو..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-glow btn-block" data-i18n="fbSubmit">إرسال التقييم</button>
+            <p class="form-feedback" id="fbStatus" role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="feedback-list reveal" id="feedbackList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="section contact-section" id="contact">
+      <div class="container contact-layout">
+        <div class="contact-copy reveal">
+          <span class="section-eyebrow" data-i18n="contactEyebrow">تواصل معنا</span>
+          <h2 class="section-title" data-i18n="contactTitle">دعم تطبيق تومو على مدار الساعة</h2>
+          <p data-i18n="contactDesc">
+            تواصل معنا لأي استفسار حول الحسابات، الاشتراكات، الرحلات، أو شحنات وصّيني.
+          </p>
+
+          <div class="contact-cards">
+            <a href="mailto:info@meemteem.com" class="c-card">
+              <span class="c-label" data-i18n="emailLabel">البريد الإلكتروني العام</span>
+              <strong>info@meemteem.com</strong>
+            </a>
+            <a href="mailto:support@meemteem.com" class="c-card">
+              <span class="c-label" data-i18n="supportEmailLabel">بريد الدعم الفني (Support)</span>
+              <strong>support@meemteem.com</strong>
+            </a>
+            <a href="https://wa.me/966556305663" target="_blank" rel="noopener noreferrer" class="c-card">
+              <span class="c-label" data-i18n="phoneLabel">واتساب / التواصل المباشر</span>
+              <strong dir="ltr">+966 55 630 5663</strong>
+            </a>
+            <div class="c-card">
+              <span class="c-label" data-i18n="locationLabel">الموقع</span>
+              <strong data-i18n="locationVal">المملكة العربية السعودية</strong>
+            </div>
+          </div>
+        </div>
+
+        <form class="glass-form reveal" id="contactForm" novalidate>
+          <div class="form-group">
+            <label for="name" data-i18n="formNameLabel">الاسم الأول والعائلة</label>
+            <input type="text" id="name" name="name" required data-i18n-placeholder="formNamePh" placeholder="أدخل الاسم الأول والعائلة" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email" data-i18n="formEmailLabel">البريد الإلكتروني</label>
+              <input type="email" id="email" name="email" required placeholder="name@example.com" />
+            </div>
+            <div class="form-group">
+              <label for="service" data-i18n="formServiceLabel">موضوع الرسالة</label>
+              <select id="service" name="service">
+                <option value="subscription" data-i18n="optSubscription">الاشتراكات والدفع</option>
+                <option value="trips" data-i18n="optTrips">رحلات ودّيني</option>
+                <option value="shipments" data-i18n="optShipments">شحنات وصّيني</option>
+                <option value="support" data-i18n="optSupport">الدعم الفني العام</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="message" data-i18n="formMsgLabel">تفاصيل رسالتك</label>
+            <textarea id="message" name="message" rows="4" required data-i18n-placeholder="formMsgPh" placeholder="اشرح لنا بإيجاز طلبك أو استفسارك..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-glow btn-block" data-i18n="formSubmit">إرسال الرسالة</button>
+          <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong data-i18n="footerBrand">تطبيق تومو (twomo) — مؤسسة ميم تيم للاتصالات وتقنية المعلومات</strong>
+        <span class="footer-sep">•</span>
+        <span data-i18n="footerCr">الرقم الوطني الموحد: 7049946739</span>
+      </div>
+      <div class="footer-links">
+        <a href="#pricing" data-i18n="navPricing">الباقات والأسعار</a>
+        <a data-i18n="linkPrivacy" href="/privacy">سياسة الخصوصية</a>
+        <a data-i18n="linkTerms" href="/terms">الشروط والأحكام</a>
+        <a data-i18n="linkRefund" href="/refund">سياسة الاسترجاع</a>
+      </div>
+      <div class="footer-copy" data-i18n="footerCopy">
+        © 2025 - 2026 جميع الحقوق محفوظة لتطبيق تومو (twomo) ومؤسسة ميم تيم.
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
