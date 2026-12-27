@@ -44,6 +44,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // Borders Live Status Control
     Route::post('/borders/{id}/update', [AdminDashboardController::class, 'updateBorder'])->name('borders.update');
 
+    // Road Radio Analytics & Moderation
+    Route::get('/road-radio', [AdminDashboardController::class, 'roadRadio'])->name('road_radio');
+    Route::delete('/road-radio/{id}', [AdminDashboardController::class, 'deleteRoadRadioAlert'])->name('road_radio.delete');
+
     // Clean Demo / Dummy Data
     Route::post('/clean-demo-data', [AdminDashboardController::class, 'cleanDemoData'])->name('clean.demo');
 });

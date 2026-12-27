@@ -10,6 +10,8 @@ use App\Models\Banner;
 use App\Models\BorderStatus;
 use App\Models\Payment;
 use App\Models\AppSetting;
+use App\Models\RoadRadioAlert;
+use App\Models\RoadRadioSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -379,6 +381,103 @@ class AdminDashboardController extends Controller
         $border->save();
 
         return back()->with('success', 'تم تحديث حالة المنفذ البري بنجاح.');
+    }
+
+    // Road Radio Analytics & Moderation Dashboard
+    public function roadRadio(Request $request)
+    {
+        if (!$this->checkAuth($request))
+            return redirect()->route('admin.login');
+
+        // Auto-expire overdue alerts for accurate live metrics
+        RoadRadioAlert::where('status', 'active')
+            ->where('expires_at', '<=', now())
+            ->update(['status' => 'expired']);
+
+        $todayAlertsCount = RoadRadioAlert::whereDate('created_at', today())->count();
+        $totalAlertsCount = RoadRadioAlert::count();
+        $activeAlertsCount = RoadRadioAlert::where('status', 'active')->count();
+        $confirmedAlertsCount = RoadRadioAlert::where('confirm_count', '>', 0)->count();
+        $confirmedRate = $totalAlertsCount > 0
+            ? round(($confirmedAlertsCount / $totalAlertsCount) * 100, 1)
+            : 0.0;
+
+        // Alerts grouped by type
+        $byType = RoadRadioAlert::selectRaw('alert_type, COUNT(*) as total')
+            ->groupBy('alert_type')
+            ->pluck('total', 'alert_type');
+
+        // Alerts grouped by corridor
+        $byCorridor = RoadRadioAlert::selectRaw('corridor, COUNT(*) as total')
+            ->groupBy('corridor')
+            ->pluck('total', 'corridor');
+
+        // Subscription renewal impact: compare paid users who used Road Radio vs those who didn't
+        $radioUserIds = RoadRadioSession::distinct()->pluck('user_id')
+            ->merge(RoadRadioAlert::distinct()->pluck('user_id'))
+            ->unique()
+            ->values();
+
+        $radioUsersCount = $radioUserIds->count();
+        $radioPaidCount = $radioUsersCount > 0
+            ? User::whereIn('id', $radioUserIds)->where('subscription_status', 'active')->count()
+            : 0;
+        $radioRenewalRate = $radioUsersCount > 0
+            ? round(($radioPaidCount / $radioUsersCount) * 100, 1)
+            : 0.0;
+
+        $nonRadioUsersCount = User::whereNotIn('id', $radioUserIds->isEmpty() ? [0] : $radioUserIds->all())->count();
+        $nonRadioPaidCount = User::whereNotIn('id', $radioUserIds->isEmpty() ? [0] : $radioUserIds->all())
+            ->where('subscription_status', 'active')
+            ->count();
+        $nonRadioRenewalRate = $nonRadioUsersCount > 0
+            ? round(($nonRadioPaidCount / $nonRadioUsersCount) * 100, 1)
+            : 0.0;
+
+        $alerts = RoadRadioAlert::with('user')
+            ->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
+            ->orderBy('created_at', 'desc')
+            ->paginate(20);
+
+        $typeLabels = \App\Http\Controllers\Api\RoadRadioController::ALERT_TYPES;
+        $corridors = \App\Http\Controllers\Api\RoadRadioController::CORRIDORS;
+
+        return view('admin.road_radio', compact(
+            'todayAlertsCount',
+            'totalAlertsCount',
+            'activeAlertsCount',
+            'confirmedAlertsCount',
+            'confirmedRate',
+            'byType',
+            'byCorridor',
+            'radioUsersCount',
+            'radioPaidCount',
+            'radioRenewalRate',
+            'nonRadioUsersCount',
+            'nonRadioPaidCount',
+            'nonRadioRenewalRate',
+            'alerts',
+            'typeLabels',
+            'corridors'
+        ));
+    }
+
+    public function deleteRoadRadioAlert(Request $request, $id)
+    {
+        if (!$this->checkAuth($request))
+            return redirect()->route('admin.login');
+
+        $alert = RoadRadioAlert::findOrFail($id);
+        if (!empty($alert->audio_url)) {
+            $basename = basename(parse_url($alert->audio_url, PHP_URL_PATH) ?? '');
+            $filePath = public_path('uploads/road_radio/' . $basename);
+            if ($basename && is_file($filePath)) {
+                @unlink($filePath);
+            }
+        }
+        $alert->delete();
+
+        return back()->with('success', 'تم حذف تنبيه راديو الطريق بنجاح.');
     }
 
     // Clean All Demo / Dummy Data

@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\BorderStatusController;
 use App\Http\Controllers\Api\BannerController;
 use App\Http\Controllers\Api\SubscriptionController;
+use App\Http\Controllers\Api\RoadRadioController;
 
 // ---------------- Public Routes ----------------
 Route::prefix('auth')->group(function () {
@@ -67,4 +68,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/subscription/status', [SubscriptionController::class, 'status']);
     Route::post('/subscription/start-trial', [SubscriptionController::class, 'startTrial']);
     Route::post('/subscription/pay', [SubscriptionController::class, 'pay']);
+
+    // Road Radio (راديو الطريق) - Subscription-gated
+    Route::post('/road-radio/session', [RoadRadioController::class, 'updateSession']);
+    Route::get('/road-radio/alerts', [RoadRadioController::class, 'alerts']);
+    Route::post('/road-radio/alerts', [RoadRadioController::class, 'store']);
+    Route::post('/road-radio/alerts/{id}/vote', [RoadRadioController::class, 'vote']);
 });

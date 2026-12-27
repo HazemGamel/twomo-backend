@@ -70,6 +70,9 @@
                 <a href="{{ route('admin.shipments') }}" class="text-sm font-bold text-gray-300 hover:text-brand-green transition flex items-center gap-2">
                     <i class="fa-solid fa-box-open"></i> الشحنات (وصّيني)
                 </a>
+                <a href="{{ route('admin.road_radio') }}" class="text-sm font-bold text-gray-300 hover:text-brand-green transition flex items-center gap-2">
+                    <i class="fa-solid fa-tower-broadcast"></i> راديو الطريق
+                </a>
             </nav>
 
             <div class="flex items-center gap-4">
