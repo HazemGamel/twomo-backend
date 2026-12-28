@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\RoadRadioAlert;
 use App\Models\RoadRadioSession;
 use App\Models\RoadRadioVote;
+use App\Services\FcmService;
 use Illuminate\Http\Request;
 
 class RoadRadioController extends Controller
@@ -416,9 +417,59 @@ class RoadRadioController extends Controller
             'expires_at' => now()->addMinutes($meta['ttl_minutes']),
         ]);
 
+        // Notify subscribed drivers behind this alert on the same corridor & direction via FCM
+        $corridorData = self::CORRIDORS[$corridor];
+        $expectedTravelBearing = $validated['direction'] === 'to_jordan'
+            ? $corridorData['bearing_to_jordan']
+            : fmod($corridorData['bearing_to_jordan'] + 180.0, 360.0);
+
+        $activeSessions = RoadRadioSession::with('user')
+            ->where('is_active', true)
+            ->where('user_id', '!=', $user->id)
+            ->where('corridor', $corridor)
+            ->where('direction', $validated['direction'])
+            ->get();
+
+        $pushedCount = 0;
+        foreach ($activeSessions as $session) {
+            $recipient = $session->user;
+            if (!$recipient || empty($recipient->fcm_token)) {
+                continue;
+            }
+            if ($session->last_latitude !== null && $session->last_longitude !== null) {
+                $distKm = $this->haversineKm((float) $session->last_latitude, (float) $session->last_longitude, $lat, $lng);
+                if ($distKm > 30.0) {
+                    continue;
+                }
+                if ($distKm > 0.15) {
+                    $bearingToAlert = $this->bearingDeg((float) $session->last_latitude, (float) $session->last_longitude, $lat, $lng);
+                    if ($this->angleDiff($bearingToAlert, $expectedTravelBearing) > 100.0) {
+                        continue;
+                    }
+                }
+            }
+            $sent = FcmService::sendToToken(
+                $recipient->fcm_token,
+                'تنبيه راديو الطريق: ' . $meta['label_ar'],
+                'منفذ ' . $corridorData['name_ar'] . ' — انتبه أمامك على الطريق',
+                [
+                    'type' => 'road_radio_alert',
+                    'alert_id' => $alert->id,
+                    'corridor' => $corridor,
+                    'direction' => $validated['direction'],
+                    'alert_type' => $alert->alert_type,
+                    'audio_url' => $alert->audio_url ?? '',
+                ]
+            );
+            if ($sent) {
+                $pushedCount++;
+            }
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'تم إرسال تنبيه راديو الطريق للسائقين خلفك بنجاح.',
+            'pushed_count' => $pushedCount,
             'alert' => [
                 'id' => $alert->id,
                 'corridor' => $alert->corridor,
