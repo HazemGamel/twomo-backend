@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\BorderStatusController;
 use App\Http\Controllers\Api\BannerController;
 use App\Http\Controllers\Api\SubscriptionController;
 use App\Http\Controllers\Api\RoadRadioController;
+use App\Http\Controllers\Api\SupportController;
 
 // ---------------- Public Routes ----------------
 Route::prefix('auth')->group(function () {
@@ -37,6 +38,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Trips (Waddini - وديني)
     Route::post('/trips', [TripController::class, 'store']);
     Route::get('/trips-mine', [TripController::class, 'myTrips']);
+    Route::post('/trips/{id}/cancel', [TripController::class, 'cancel']);
 
     // Bookings (حجز المقاعد)
     Route::post('/trips/{id}/book', [BookingController::class, 'bookSeat']);
@@ -74,4 +76,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/road-radio/alerts', [RoadRadioController::class, 'alerts']);
     Route::post('/road-radio/alerts', [RoadRadioController::class, 'store']);
     Route::post('/road-radio/alerts/{id}/vote', [RoadRadioController::class, 'vote']);
+
+    // Help & Support (الدعم الفني)
+    Route::get('/support/messages', [SupportController::class, 'index']);
+    Route::post('/support/messages', [SupportController::class, 'store']);
 });

@@ -48,6 +48,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/road-radio', [AdminDashboardController::class, 'roadRadio'])->name('road_radio');
     Route::delete('/road-radio/{id}', [AdminDashboardController::class, 'deleteRoadRadioAlert'])->name('road_radio.delete');
 
+    // Support Tickets & Replies
+    Route::get('/support', [AdminDashboardController::class, 'support'])->name('support');
+    Route::post('/support/{userId}/reply', [AdminDashboardController::class, 'replySupport'])->name('support.reply');
+
     // Clean Demo / Dummy Data
     Route::post('/clean-demo-data', [AdminDashboardController::class, 'cleanDemoData'])->name('clean.demo');
 });

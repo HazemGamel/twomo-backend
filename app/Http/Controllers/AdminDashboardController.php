@@ -12,6 +12,8 @@ use App\Models\Payment;
 use App\Models\AppSetting;
 use App\Models\RoadRadioAlert;
 use App\Models\RoadRadioSession;
+use App\Models\SupportMessage;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -492,6 +494,96 @@ class AdminDashboardController extends Controller
         $alert->delete();
 
         return back()->with('success', 'تم حذف تنبيه راديو الطريق بنجاح.');
+    }
+
+    // Support Tickets & Messages
+    public function support(Request $request)
+    {
+        if (!$this->checkAuth($request))
+            return redirect()->route('admin.login');
+
+        $selectedUserId = $request->query('user_id');
+
+        // Users who have at least one support message, sorted by latest activity
+        $userIds = SupportMessage::select('user_id')
+            ->selectRaw('MAX(created_at) as last_msg_at')
+            ->groupBy('user_id')
+            ->orderByDesc('last_msg_at')
+            ->pluck('user_id');
+
+        $conversations = [];
+        foreach ($userIds as $uid) {
+            $u = User::find($uid);
+            if (!$u) continue;
+            $lastMsg = SupportMessage::where('user_id', $uid)->latest()->first();
+            $unreadCount = SupportMessage::where('user_id', $uid)
+                ->where('sender_role', 'user')
+                ->where('is_read', false)
+                ->count();
+            $conversations[] = [
+                'user' => $u,
+                'last_message' => $lastMsg,
+                'unread_count' => $unreadCount,
+            ];
+        }
+
+        if (!$selectedUserId && count($conversations) > 0) {
+            $selectedUserId = $conversations[0]['user']->id;
+        }
+
+        $activeUser = null;
+        $messages = collect();
+        if ($selectedUserId) {
+            $activeUser = User::find($selectedUserId);
+            if ($activeUser) {
+                SupportMessage::where('user_id', $activeUser->id)
+                    ->where('sender_role', 'user')
+                    ->where('is_read', false)
+                    ->update(['is_read' => true]);
+
+                $messages = SupportMessage::where('user_id', $activeUser->id)
+                    ->orderBy('created_at', 'asc')
+                    ->get();
+            }
+        }
+
+        return view('admin.support', compact('conversations', 'activeUser', 'messages'));
+    }
+
+    public function replySupport(Request $request, $userId)
+    {
+        if (!$this->checkAuth($request))
+            return redirect()->route('admin.login');
+
+        $user = User::findOrFail($userId);
+        $validated = $request->validate([
+            'message' => 'required|string|min:1|max:2000',
+        ]);
+
+        $text = trim($validated['message']);
+
+        SupportMessage::create([
+            'user_id' => $user->id,
+            'sender_role' => 'admin',
+            'message' => $text,
+            'is_read' => false,
+        ]);
+
+        // Notify user (automatically triggers FCM Push via Notification::created)
+        Notification::create([
+            'user_id' => $user->id,
+            'title' => 'رد جديد من الدعم الفني',
+            'body' => mb_strlen($text) > 100 ? mb_substr($text, 0, 100) . '...' : $text,
+            'type' => 'support_reply',
+            'data' => [
+                'screen' => 'support',
+                'user_id' => $user->id,
+            ],
+            'is_read' => false,
+        ]);
+
+        return redirect()->route('admin.support', ['user_id' => $user->id])
+            ->with('success', 'تم إرسال الرد وإشعار المستخدم بنجاح.');
     }
 
     // Clean All Demo / Dummy Data

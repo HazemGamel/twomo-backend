@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AppSetting;
 use App\Models\Notification;
 use App\Models\Payment;
+use App\Models\TrialDeviceClaim;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -107,6 +108,19 @@ class SubscriptionController extends Controller
         $user = $request->user();
         $currentState = $user->resolveSubscriptionState();
 
+        $deviceId = trim((string) $request->input('device_id', ''));
+        if ($deviceId !== '' && strlen($deviceId) <= 191) {
+            $alreadyClaimed = TrialDeviceClaim::where('device_id', $deviceId)->first();
+            if ($alreadyClaimed) {
+                return response()->json([
+                    'success' => false,
+                    'device_already_used' => true,
+                    'message' => 'تم استخدام الفترة التجريبية المجانية مسبقاً على هذا الجهاز. يرجى اختيار إحدى الباقات والدفع عبر واتساب للمتابعة.',
+                    'subscription' => $currentState,
+                ], 422);
+            }
+        }
+
         if ($user->has_used_trial) {
             return response()->json([
                 'success' => false,
@@ -125,6 +139,17 @@ class SubscriptionController extends Controller
             'subscription_ends_at' => $trialEndsAt,
             'is_subscribed' => true,
         ]);
+
+        if ($deviceId !== '' && strlen($deviceId) <= 191) {
+            TrialDeviceClaim::firstOrCreate(
+                ['device_id' => $deviceId],
+                [
+                    'user_id' => $user->id,
+                    'phone' => $user->phone,
+                    'claimed_at' => now(),
+                ]
+            );
+        }
 
         $payment = Payment::create([
             'user_id' => $user->id,

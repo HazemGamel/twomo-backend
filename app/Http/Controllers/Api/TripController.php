@@ -135,4 +135,57 @@ class TripController extends Controller
             'data' => $trips,
         ]);
     }
+
+    public function cancel(Request $request, $id)
+    {
+        $user = $request->user();
+        $trip = Trip::with('bookings.passenger')->findOrFail($id);
+
+        if ((int) $trip->driver_id !== (int) $user->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'غير مصرح لك بإلغاء هذه الرحلة.',
+            ], 403);
+        }
+
+        if ($trip->status === 'cancelled') {
+            return response()->json([
+                'success' => false,
+                'message' => 'هذه الرحلة ملغاة بالفعل.',
+            ], 422);
+        }
+
+        $trip->update(['status' => 'cancelled']);
+
+        $affectedPassengerIds = [];
+        foreach ($trip->bookings as $booking) {
+            if (in_array($booking->status, ['pending', 'confirmed'])) {
+                $booking->update(['status' => 'cancelled']);
+                if (!in_array($booking->passenger_id, $affectedPassengerIds)) {
+                    $affectedPassengerIds[] = $booking->passenger_id;
+                }
+            }
+        }
+
+        foreach ($affectedPassengerIds as $passengerId) {
+            Notification::create([
+                'user_id' => $passengerId,
+                'title' => 'تم إلغاء الرحلة',
+                'body' => "قام صاحب السيارة {$user->name} بإلغاء الرحلة من {$trip->from_city} إلى {$trip->to_city}.",
+                'type' => 'trip_cancelled',
+                'data' => [
+                    'trip_id' => $trip->id,
+                    'from_city' => $trip->from_city,
+                    'to_city' => $trip->to_city,
+                ],
+                'is_read' => false,
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم إلغاء الرحلة بنجاح وإشعار المسافرين.',
+            'data' => $trip->fresh(),
+        ]);
+    }
 }

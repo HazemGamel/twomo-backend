@@ -73,6 +73,9 @@
                 <a href="{{ route('admin.road_radio') }}" class="text-sm font-bold text-gray-300 hover:text-brand-green transition flex items-center gap-2">
                     <i class="fa-solid fa-tower-broadcast"></i> راديو الطريق
                 </a>
+                <a href="{{ route('admin.support') }}" class="text-sm font-bold text-gray-300 hover:text-brand-green transition flex items-center gap-2">
+                    <i class="fa-solid fa-headset"></i> الدعم الفني
+                </a>
             </nav>
 
             <div class="flex items-center gap-4">
