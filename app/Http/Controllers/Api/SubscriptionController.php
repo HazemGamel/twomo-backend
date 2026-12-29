@@ -68,16 +68,17 @@ class SubscriptionController extends Controller
      */
     public function plans()
     {
-        $cfg = $this->getMoyasarSettings();
+        $whatsappNumber = AppSetting::getValue('payment_whatsapp_number', env('PAYMENT_WHATSAPP_NUMBER', '966556305663'));
+        $cleanWhatsapp = preg_replace('/\D/', '', (string) $whatsappNumber) ?: '966556305663';
 
         return response()->json([
             'success' => true,
-            'gateway' => 'moyasar',
-            'mode' => $cfg['mode'],
-            'publishable_key' => $cfg['publishable_key'],
+            'gateway' => 'whatsapp',
+            'mode' => 'whatsapp',
+            'whatsapp_number' => $cleanWhatsapp,
             'trial_days' => 30,
             'plans' => array_values(self::PLANS),
-            'supported_methods' => ['mada', 'visa', 'mastercard', 'apple_pay', 'google_pay'],
+            'supported_methods' => ['whatsapp', 'mada', 'apple_pay', 'google_pay'],
         ]);
     }
 
@@ -99,7 +100,7 @@ class SubscriptionController extends Controller
     }
 
     /**
-     * Link card (0 SAR charge) and start 30-day free trial.
+     * Start the 30-day free trial immediately (no card required).
      */
     public function startTrial(Request $request)
     {
@@ -109,24 +110,12 @@ class SubscriptionController extends Controller
         if ($user->has_used_trial) {
             return response()->json([
                 'success' => false,
-                'message' => 'لقد استخدمت الفترة المجانية من قبل. يرجى اختيار إحدى الباقات وإتمام الدفع للمتابعة.',
+                'message' => 'لقد استخدمت الفترة المجانية من قبل. يرجى اختيار إحدى الباقات والدفع عبر واتساب للمتابعة.',
                 'subscription' => $currentState,
             ], 422);
         }
 
-        $validated = $request->validate([
-            'card_token' => 'nullable|string|max:255',
-            'card_brand' => 'required|string|max:40',
-            'card_last4' => 'required|string|max:10',
-            'card_holder_name' => 'nullable|string|max:120',
-            'card_expiry' => 'nullable|string|max:16',
-        ]);
-
-        $cfg = $this->getMoyasarSettings();
-        $isSandbox = $cfg['mode'] !== 'live';
         $trialEndsAt = now()->addDays(30);
-
-        $token = $validated['card_token'] ?? ('tok_sandbox_' . Str::random(18));
 
         $user->update([
             'subscription_status' => 'trial',
@@ -135,11 +124,6 @@ class SubscriptionController extends Controller
             'trial_ends_at' => $trialEndsAt,
             'subscription_ends_at' => $trialEndsAt,
             'is_subscribed' => true,
-            'card_token' => $token,
-            'card_brand' => strtolower($validated['card_brand']),
-            'card_last4' => substr(preg_replace('/\D/', '', $validated['card_last4']), -4),
-            'card_holder_name' => $validated['card_holder_name'] ?? $user->name,
-            'card_expiry' => $validated['card_expiry'] ?? null,
         ]);
 
         $payment = Payment::create([
@@ -147,26 +131,24 @@ class SubscriptionController extends Controller
             'plan_id' => 'free_trial',
             'amount' => 0.00,
             'currency' => 'SAR',
-            'payment_method' => strtolower($validated['card_brand']),
+            'payment_method' => 'free_trial',
             'moyasar_payment_id' => 'trial_' . Str::upper(Str::random(10)),
-            'status' => 'trial_card_linked',
-            'is_sandbox' => $isSandbox,
-            'card_brand' => strtolower($validated['card_brand']),
-            'card_last4' => $user->card_last4,
-            'notes' => 'ربط بطاقة وتفعيل الشهر المجاني (30 يوماً - بدون خصم)',
+            'status' => 'trial_started',
+            'is_sandbox' => false,
+            'notes' => 'تفعيل الشهر المجاني (30 يوماً - بدون بطاقة)',
         ]);
 
         Notification::create([
             'user_id' => $user->id,
             'title' => 'تم تفعيل الشهر المجاني بنجاح',
-            'body' => 'تم ربط بطاقتك المنتهية بـ ' . $user->card_last4 . ' وتفعيل شهرك المجاني لمدة 30 يوماً بدون أي خصم.',
+            'body' => 'مرحباً بك في تومو! تم تفعيل شهرك المجاني لمدة 30 يوماً بنجاح.',
             'type' => 'subscription',
             'is_read' => false,
         ]);
 
         return response()->json([
             'success' => true,
-            'message' => 'تم ربط البطاقة وتفعيل الشهر المجاني (30 يوماً) بدون أي خصم بنجاح!',
+            'message' => 'تم تفعيل الشهر المجاني (30 يوماً) بنجاح!',
             'subscription' => $user->fresh()->resolveSubscriptionState(),
             'payment' => $payment,
             'user' => $user->fresh(),

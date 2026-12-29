@@ -9,7 +9,7 @@
             <h1 class="text-2xl font-black text-white flex items-center gap-2">
                 <i class="fa-solid fa-users text-blue-400"></i> قائمة مستخدمي التطبيق ({{ $users->total() }})
             </h1>
-            <p class="text-sm text-gray-400 mt-1">عرض وتفاصيل أصحاب السيارات والمسافرين والتحكم الفوري بحالة الاشتراك لاختبار الدفع</p>
+            <p class="text-sm text-gray-400 mt-1">تفعيل باقات المستخدمين بعد الدفع عبر واتساب (10 / 20 / 30 يوم) والتحكم بحالة الاشتراك</p>
         </div>
 
         <!-- Filter & Search -->
@@ -36,10 +36,9 @@
                         <th class="p-4">المستخدم</th>
                         <th class="p-4">الجوال</th>
                         <th class="p-4">الدور</th>
-                        <th class="p-4">الاشتراك والبطاقة</th>
-                        <th class="p-4">النقاط</th>
+                        <th class="p-4">حالة الاشتراك</th>
                         <th class="p-4">التوثيق</th>
-                        <th class="p-4">التحكم بالاشتراك (للاختبار والإدارة)</th>
+                        <th class="p-4">تفعيل باقة بعد الدفع عبر واتساب</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-brand-border/40 text-gray-200">
@@ -65,11 +64,17 @@
                             <td class="p-4">
                                 @if($subStatus === 'trial')
                                     <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">
-                                        شهر مجاني (Trial)
+                                        شهر مجاني
                                     </span>
                                 @elseif($subStatus === 'active')
                                     <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                                        مشترك ({{ $u->subscription_plan }})
+                                        @if($u->subscription_plan === '10_days')
+                                            باقة 10 أيام
+                                        @elseif($u->subscription_plan === '20_days')
+                                            باقة 20 يوم
+                                        @else
+                                            باقة 30 يوم
+                                        @endif
                                     </span>
                                 @elseif($subStatus === 'expired')
                                     <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-500/15 text-red-400 border border-red-500/30">
@@ -77,20 +82,12 @@
                                     </span>
                                 @else
                                     <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-500/15 text-gray-400">
-                                        لم يربط بطاقة
+                                        جديد (لم يفعّل)
                                     </span>
                                 @endif
                                 @if($endDate)
                                     <div class="text-[10px] text-gray-400 mt-1 font-mono">ينتهي: {{ $endDate->format('Y-m-d') }}</div>
                                 @endif
-                                @if($u->card_last4)
-                                    <div class="text-[10px] text-brand-gold mt-0.5 font-mono">
-                                        <i class="fa-regular fa-credit-card"></i> {{ strtoupper($u->card_brand ?? 'CARD') }} •••• {{ $u->card_last4 }}
-                                    </div>
-                                @endif
-                            </td>
-                            <td class="p-4">
-                                <span class="text-brand-gold font-bold">{{ $u->border_points ?? 0 }}</span>
                             </td>
                             <td class="p-4">
                                 <form action="{{ route('admin.users.toggle', $u->id) }}" method="POST">
@@ -102,14 +99,33 @@
                             </td>
                             <td class="p-4">
                                 <div class="flex flex-wrap gap-1.5">
+                                    <!-- 3 Paid Packages -->
                                     <form action="{{ route('admin.users.subscription', $u->id) }}" method="POST">
                                         @csrf
-                                        <input type="hidden" name="action" value="expire">
-                                        <button type="submit" title="إنهاء الاشتراك فوراً لاختبار شاشة الدفع في التطبيق"
-                                            class="text-[11px] px-2 py-1 rounded-lg bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 font-bold">
-                                            إنهاء للاختبار
+                                        <input type="hidden" name="action" value="activate_10_days">
+                                        <button type="submit"
+                                            class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 font-bold">
+                                            10 أيام (19 ر.س)
                                         </button>
                                     </form>
+                                    <form action="{{ route('admin.users.subscription', $u->id) }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="action" value="activate_20_days">
+                                        <button type="submit"
+                                            class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 font-bold">
+                                            20 يوم (29 ر.س)
+                                        </button>
+                                    </form>
+                                    <form action="{{ route('admin.users.subscription', $u->id) }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="action" value="activate_30_days">
+                                        <button type="submit"
+                                            class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 hover:bg-emerald-500/30 font-bold">
+                                            30 يوم (39 ر.س)
+                                        </button>
+                                    </form>
+
+                                    <!-- Testing & Trial Controls -->
                                     <form action="{{ route('admin.users.subscription', $u->id) }}" method="POST">
                                         @csrf
                                         <input type="hidden" name="action" value="activate_trial">
@@ -120,16 +136,16 @@
                                     </form>
                                     <form action="{{ route('admin.users.subscription', $u->id) }}" method="POST">
                                         @csrf
-                                        <input type="hidden" name="action" value="activate_paid">
-                                        <button type="submit"
-                                            class="text-[11px] px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 font-bold">
-                                            تفعيل 30 يوم
+                                        <input type="hidden" name="action" value="expire">
+                                        <button type="submit" title="إنهاء الاشتراك فوراً لاختبار قفل الدفع عبر واتساب"
+                                            class="text-[11px] px-2 py-1 rounded-lg bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 font-bold">
+                                            إنهاء
                                         </button>
                                     </form>
                                     <form action="{{ route('admin.users.subscription', $u->id) }}" method="POST">
                                         @csrf
                                         <input type="hidden" name="action" value="reset">
-                                        <button type="submit" title="تصفير الاشتراك والبطاقة للعودة كحساب جديد"
+                                        <button type="submit" title="تصفير الاشتراك للعودة كحساب جديد"
                                             class="text-[11px] px-2 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 hover:bg-amber-500/20 font-bold">
                                             تصفير
                                         </button>
@@ -139,7 +155,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="p-8 text-center text-gray-500">لا يوجد مستخدمين يطابقون خيارات البحث</td>
+                            <td colspan="7" class="p-8 text-center text-gray-500">لا يوجد مستخدمين يطابقون خيارات البحث</td>
                         </tr>
                     @endforelse
                 </tbody>

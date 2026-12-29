@@ -156,29 +156,50 @@ class AdminDashboardController extends Controller
             return back()->with('success', "تم تفعيل الشهر المجاني للمستخدم ({$user->name}) لمدة 30 يوماً.");
         }
 
-        if ($action === 'activate_paid') {
-            $end = now()->addDays(30);
+        if ($action === 'activate_10_days' || $action === 'activate_20_days' || $action === 'activate_30_days' || $action === 'activate_paid') {
+            $planKey = match ($action) {
+                'activate_10_days' => '10_days',
+                'activate_20_days' => '20_days',
+                default => '30_days',
+            };
+            $planMeta = \App\Http\Controllers\Api\SubscriptionController::PLANS[$planKey];
+            $days = $planMeta['days'];
+            $amount = $planMeta['price'];
+
+            $baseDate = ($user->subscription_status === 'active' && $user->subscription_ends_at && now()->lessThan($user->subscription_ends_at))
+                ? $user->subscription_ends_at
+                : now();
+            $end = $baseDate->copy()->addDays($days);
+
             $user->update([
                 'subscription_status' => 'active',
-                'subscription_plan' => '30_days',
+                'subscription_plan' => $planKey,
                 'has_used_trial' => true,
                 'subscription_ends_at' => $end,
                 'is_subscribed' => true,
             ]);
+
             Payment::create([
                 'user_id' => $user->id,
-                'plan_id' => '30_days',
-                'amount' => 39.00,
+                'plan_id' => $planKey,
+                'amount' => $amount,
                 'currency' => 'SAR',
-                'payment_method' => 'admin_manual',
-                'moyasar_payment_id' => 'adm_' . Str::upper(Str::random(10)),
+                'payment_method' => 'whatsapp_manual',
+                'moyasar_payment_id' => 'wa_' . Str::upper(Str::random(10)),
                 'status' => 'paid',
-                'is_sandbox' => true,
-                'card_brand' => $user->card_brand ?? 'admin',
-                'card_last4' => $user->card_last4,
-                'notes' => 'تفعيل يدوي من لوحة التحكم (باقة 30 يوم)',
+                'is_sandbox' => false,
+                'notes' => "تفعيل يدوي من لوحة التحكم بعد الدفع عبر واتساب ({$planMeta['name_ar']} - {$amount} ر.س)",
             ]);
-            return back()->with('success', "تم تفعيل باقة 30 يوم المدفوعة للمستخدم ({$user->name}).");
+
+            \App\Models\Notification::create([
+                'user_id' => $user->id,
+                'title' => 'تم تفعيل اشتراكك بنجاح! 🎉',
+                'body' => "تم تأكيد الدفع وتفعيل {$planMeta['name_ar']} لحسابك حتى {$end->format('Y-m-d')}. يمكنك الآن استخدام تطبيق تومو بالكامل.",
+                'type' => 'subscription',
+                'is_read' => false,
+            ]);
+
+            return back()->with('success', "تم تفعيل ({$planMeta['name_ar']} - {$amount} ر.س) للمستخدم ({$user->name}) حتى {$end->format('Y-m-d')}.");
         }
 
         if ($action === 'expire') {
@@ -226,9 +247,7 @@ class AdminDashboardController extends Controller
         $noneUsersCount = User::where('subscription_status', 'none')->orWhereNull('subscription_status')->count();
         $totalRevenue = Payment::where('status', 'paid')->sum('amount');
 
-        $moyasarMode = AppSetting::getValue('moyasar_mode', env('MOYASAR_MODE', 'sandbox'));
-        $moyasarPublishable = AppSetting::getValue('moyasar_publishable_key', env('MOYASAR_PUBLISHABLE_KEY', 'pk_test_twomo_sandbox_placeholder'));
-        $moyasarSecret = AppSetting::getValue('moyasar_secret_key', env('MOYASAR_SECRET_KEY', ''));
+        $whatsappNumber = AppSetting::getValue('payment_whatsapp_number', env('PAYMENT_WHATSAPP_NUMBER', '966556305663'));
 
         return view('admin.subscriptions', compact(
             'payments',
@@ -237,33 +256,28 @@ class AdminDashboardController extends Controller
             'expiredUsersCount',
             'noneUsersCount',
             'totalRevenue',
-            'moyasarMode',
-            'moyasarPublishable',
-            'moyasarSecret'
+            'whatsappNumber'
         ));
     }
 
-    // Save Moyasar Keys & Mode from Dashboard
+    // Save WhatsApp Payment Settings from Dashboard
     public function saveMoyasarSettings(Request $request)
     {
         if (!$this->checkAuth($request))
             return redirect()->route('admin.login');
 
         $request->validate([
-            'moyasar_mode' => 'required|in:sandbox,live',
-            'moyasar_publishable_key' => 'nullable|string|max:255',
-            'moyasar_secret_key' => 'nullable|string|max:255',
+            'payment_whatsapp_number' => 'required|string|max:30',
         ]);
 
-        AppSetting::setValue('moyasar_mode', $request->moyasar_mode);
-        if ($request->filled('moyasar_publishable_key')) {
-            AppSetting::setValue('moyasar_publishable_key', trim($request->moyasar_publishable_key));
-        }
-        if ($request->filled('moyasar_secret_key')) {
-            AppSetting::setValue('moyasar_secret_key', trim($request->moyasar_secret_key));
+        $cleanNumber = preg_replace('/\D/', '', (string) $request->payment_whatsapp_number);
+        if (strlen($cleanNumber) < 9) {
+            return back()->with('error', 'يرجى إدخال رقم واتساب صحيح مع رمز الدولة (مثال: 966556305663).');
         }
 
-        return back()->with('success', 'تم حفظ إعدادات بوابة ميسّر (Moyasar) بنجاح!');
+        AppSetting::setValue('payment_whatsapp_number', $cleanNumber);
+
+        return back()->with('success', 'تم حفظ رقم واتساب الدفع بنجاح! سيظهر الآن للمستخدمين داخل التطبيق مباشرة.');
     }
 
     // Trips List
