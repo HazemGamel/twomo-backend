@@ -44,16 +44,23 @@ class BorderStatusController extends Controller
         $earnedFreeMonth = false;
 
         if ($user->border_points >= 20) {
+            $baseDate = ($user->subscription_ends_at && now()->lessThan($user->subscription_ends_at))
+                ? $user->subscription_ends_at
+                : now();
+
             $user->update([
                 'is_subscribed' => true,
+                'subscription_status' => 'active',
+                'subscription_plan' => 'border_reward_30_days',
+                'subscription_ends_at' => $baseDate->copy()->addDays(30),
                 'border_points' => 0,
             ]);
             $earnedFreeMonth = true;
 
             Notification::create([
                 'user_id' => $user->id,
-                'title' => 'مبارك! حصلت على شهر مجاني 🎁',
-                'body' => 'شكراً لمساهمتك الفعالة في تحديث حالة المنافذ البرية! تم تفعيل اشتراكك الشهري المجاني.',
+                'title' => 'مبارك! حصلت على شهر مجاني',
+                'body' => 'شكراً لمساهمتك الفعالة في تحديث حالة المنافذ البرية! تم إضافة 30 يوماً مجاناً إلى اشتراكك.',
                 'type' => 'system',
                 'is_read' => false,
             ]);
