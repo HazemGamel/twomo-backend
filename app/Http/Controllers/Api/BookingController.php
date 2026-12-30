@@ -98,7 +98,7 @@ class BookingController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'تم إرسال طلب الحجز للصاحب سيارة بنجاح وفي انتظار الموافقة!',
+            'message' => 'تم إرسال طلب الحجز لصاحب السيارة بنجاح وفي انتظار الموافقة!',
             'data' => $booking->load(['trip.driver', 'passenger']),
         ], 201);
     }
@@ -125,18 +125,32 @@ class BookingController extends Controller
 
         $booking->update(['status' => $newStatus]);
 
-        if ($newStatus === 'rejected' && in_array($oldStatus, ['confirmed', 'pending'])) {
-            $booking->trip->increment('available_seats', $booking->seats_booked);
+        if (in_array($newStatus, ['rejected', 'cancelled']) && in_array($oldStatus, ['confirmed', 'pending'])) {
+            $newAvailable = (int) $booking->trip->available_seats + (int) $booking->seats_booked;
+            $maxSeats = (int) ($booking->trip->total_seats ?: $newAvailable);
+            $booking->trip->update(['available_seats' => min($newAvailable, $maxSeats)]);
         }
 
         // Send Notification to Passenger
+        if ($newStatus === 'confirmed') {
+            $notifTitle = 'تم قبول حجزك بنجاح!';
+            $notifBody = "وافق صاحب السيارة {$user->name} على طلب حجز مقعدك لرحلة {$booking->trip->to_city}. اضغط هنا للاطلاع على تفاصيل الرحلة والتواصل مع صاحب السيارة.";
+            $notifType = 'booking_accepted';
+        } elseif ($newStatus === 'cancelled') {
+            $notifTitle = 'تم إلغاء حجز مقعدك';
+            $notifBody = "قام صاحب السيارة {$user->name} بإلغاء حجزك وإخلاء المقعد في رحلة {$booking->trip->to_city}. يمكنك البحث عن رحلة أخرى في أي وقت.";
+            $notifType = 'booking_cancelled';
+        } else {
+            $notifTitle = 'اعتذار عن طلب الحجز';
+            $notifBody = "نعتذر، لم يتمكن صاحب السيارة {$user->name} من قبول حجزك لرحلة {$booking->trip->to_city}. يمكنك البحث عن رحلة أخرى.";
+            $notifType = 'booking_rejected';
+        }
+
         Notification::create([
             'user_id' => $booking->passenger_id,
-            'title' => $newStatus === 'confirmed' ? 'تم قبول حجزك بنجاح! 🎉' : 'اعتذار عن طلب الحجز ❌',
-            'body' => $newStatus === 'confirmed'
-                ? "وافق صاحب السيارة {$user->name} على طلب حجز مقعدك لرحلة {$booking->trip->to_city}. اضغط هنا للاطلاع على تفاصيل الرحلة والتواصل مع صاحب السيارة."
-                : "نعتذر، لم يتمكن صاحب السيارة {$user->name} من قبول حجزك لرحلة {$booking->trip->to_city}. يمكنك البحث عن رحلة أخرى.",
-            'type' => $newStatus === 'confirmed' ? 'booking_accepted' : 'booking_rejected',
+            'title' => $notifTitle,
+            'body' => $notifBody,
+            'type' => $notifType,
             'data' => [
                 'trip_id' => $booking->trip_id,
                 'booking_id' => $booking->id,
