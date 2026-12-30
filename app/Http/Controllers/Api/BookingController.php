@@ -22,6 +22,18 @@ class BookingController extends Controller
             ], 422);
         }
 
+        // Prevent a car owner who already has an active published trip from booking a seat as a passenger
+        $hasActivePublishedTrip = Trip::where('driver_id', $user->id)
+            ->whereIn('status', ['scheduled', 'in_progress', 'active'])
+            ->exists();
+
+        if ($hasActivePublishedTrip) {
+            return response()->json([
+                'success' => false,
+                'message' => 'لا يمكنك حجز مقعد في رحلة أخرى لأن لديك رحلة منشورة حالياً كصاحب سيارة. ألغِ رحلتك أولاً إذا رغبت في الحجز كمسافر.',
+            ], 422);
+        }
+
         $validated = $request->validate([
             'seats_booked' => 'sometimes|integer|min:1|max:4',
             'pickup_location' => 'nullable|string',

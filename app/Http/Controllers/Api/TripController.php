@@ -61,7 +61,7 @@ class TripController extends Controller
             'to_country' => 'required|string|size:2',
             'to_city' => 'required|string',
             'border_name' => 'required|string',
-            'departure_date' => 'required|date',
+            'departure_date' => 'required|date|after_or_equal:today',
             'available_seats' => 'required|integer|min:1|max:8',
             'total_seats' => 'sometimes|integer|min:1|max:8',
             'price_per_seat' => 'sometimes|numeric|min:0',
@@ -70,7 +70,6 @@ class TripController extends Controller
             'car_plate' => 'sometimes|nullable|string',
         ]);
 
-        // If driver provided car details, update their profile
         if (!empty($validated['car_model']) || !empty($validated['car_plate'])) {
             $user->update([
                 'car_model' => $validated['car_model'] ?? $user->car_model,
