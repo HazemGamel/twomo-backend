@@ -586,6 +586,84 @@ class AdminDashboardController extends Controller
             ->with('success', 'تم إرسال الرد وإشعار المستخدم بنجاح.');
     }
 
+    // Broadcast Notifications Page
+    public function notifications(Request $request)
+    {
+        if (!$this->checkAuth($request))
+            return redirect()->route('admin.login');
+
+        $totalUsers = User::count();
+        $ownersCount = User::where('role', 'owner')->count();
+        $travelersCount = User::where('role', 'traveler')->count();
+        $subscribedCount = User::where('is_subscribed', true)->count();
+        $pushReadyCount = User::whereNotNull('fcm_token')->where('fcm_token', '!=', '')->count();
+
+        $recentBroadcasts = Notification::where('type', 'admin_broadcast')
+            ->selectRaw('title, body, MIN(created_at) as sent_at, COUNT(*) as recipients_count')
+            ->groupBy('title', 'body')
+            ->orderByDesc('sent_at')
+            ->limit(20)
+            ->get();
+
+        return view('admin.notifications', compact(
+            'totalUsers',
+            'ownersCount',
+            'travelersCount',
+            'subscribedCount',
+            'pushReadyCount',
+            'recentBroadcasts'
+        ));
+    }
+
+    // Send Broadcast Notification to All / Filtered Users
+    public function sendBroadcastNotification(Request $request)
+    {
+        if (!$this->checkAuth($request))
+            return redirect()->route('admin.login');
+
+        $validated = $request->validate([
+            'title' => 'required|string|min:2|max:120',
+            'body' => 'required|string|min:2|max:500',
+            'audience' => 'required|string|in:all,owners,travelers,subscribed',
+        ]);
+
+        $query = User::query();
+        if ($validated['audience'] === 'owners') {
+            $query->where('role', 'owner');
+        } elseif ($validated['audience'] === 'travelers') {
+            $query->where('role', 'traveler');
+        } elseif ($validated['audience'] === 'subscribed') {
+            $query->where('is_subscribed', true);
+        }
+
+        $users = $query->get(['id', 'fcm_token']);
+        $sentCount = 0;
+        $pushCount = 0;
+
+        foreach ($users as $user) {
+            Notification::create([
+                'user_id' => $user->id,
+                'title' => trim($validated['title']),
+                'body' => trim($validated['body']),
+                'type' => 'admin_broadcast',
+                'data' => [
+                    'type' => 'admin_broadcast',
+                    'audience' => $validated['audience'],
+                ],
+                'is_read' => false,
+            ]);
+            $sentCount++;
+            if (!empty($user->fcm_token)) {
+                $pushCount++;
+            }
+        }
+
+        return back()->with(
+            'success',
+            "تم إرسال الإشعار بنجاح إلى {$sentCount} مستخدم ({$pushCount} جهاز مفعّل لاستقبال إشعارات Push)."
+        );
+    }
+
     // Clean All Demo / Dummy Data
     public function cleanDemoData(Request $request)
     {

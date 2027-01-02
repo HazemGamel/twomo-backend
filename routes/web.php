@@ -52,6 +52,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/support', [AdminDashboardController::class, 'support'])->name('support');
     Route::post('/support/{userId}/reply', [AdminDashboardController::class, 'replySupport'])->name('support.reply');
 
+    // Broadcast Push Notifications
+    Route::get('/notifications', [AdminDashboardController::class, 'notifications'])->name('notifications');
+    Route::post('/notifications/send', [AdminDashboardController::class, 'sendBroadcastNotification'])->name('notifications.send');
+
     // Clean Demo / Dummy Data
     Route::post('/clean-demo-data', [AdminDashboardController::class, 'cleanDemoData'])->name('clean.demo');
 });

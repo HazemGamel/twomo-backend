@@ -76,6 +76,9 @@
                 <a href="{{ route('admin.support') }}" class="text-sm font-bold text-gray-300 hover:text-brand-green transition flex items-center gap-2">
                     <i class="fa-solid fa-headset"></i> الدعم الفني
                 </a>
+                <a href="{{ route('admin.notifications') }}" class="text-sm font-bold text-gray-300 hover:text-brand-green transition flex items-center gap-2">
+                    <i class="fa-solid fa-bell"></i> إرسال إشعار
+                </a>
             </nav>
 
             <div class="flex items-center gap-4">
