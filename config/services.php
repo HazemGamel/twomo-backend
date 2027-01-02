@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'fcm' => [
+        'credentials_json' => env('FIREBASE_CREDENTIALS_JSON'),
+        'credentials_path' => env('FIREBASE_CREDENTIALS_PATH'),
+    ],
+
 ];

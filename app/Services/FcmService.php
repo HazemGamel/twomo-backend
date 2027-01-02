@@ -13,7 +13,7 @@ class FcmService
      */
     private static function loadCredentials(): ?array
     {
-        $raw = env('FIREBASE_CREDENTIALS_JSON');
+        $raw = config('services.fcm.credentials_json', env('FIREBASE_CREDENTIALS_JSON'));
         if (!empty($raw)) {
             $decoded = json_decode($raw, true);
             if (is_array($decoded) && !empty($decoded['client_email']) && !empty($decoded['private_key'])) {
@@ -29,7 +29,7 @@ class FcmService
             }
         }
 
-        $path = env('FIREBASE_CREDENTIALS_PATH');
+        $path = config('services.fcm.credentials_path', env('FIREBASE_CREDENTIALS_PATH'));
         if (!empty($path) && is_file($path)) {
             $decoded = json_decode(file_get_contents($path), true);
             if (is_array($decoded) && !empty($decoded['client_email']) && !empty($decoded['private_key'])) {
