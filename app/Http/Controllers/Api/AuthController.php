@@ -304,7 +304,7 @@ class AuthController extends Controller
         }
 
         $file->move($destinationPath, $filename);
-        $avatarUrl = 'https://twomo-api.onrender.com/uploads/avatars/' . $filename;
+        $avatarUrl = rtrim(config('app.url'), '/') . '/uploads/avatars/' . $filename;
 
         $user->update(['avatar' => $avatarUrl]);
 

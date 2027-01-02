@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\RoadRadioAlert;
 use App\Models\RoadRadioSession;
 use App\Models\RoadRadioVote;
+use App\Models\Notification;
 use App\Services\FcmService;
 use Illuminate\Http\Request;
 
@@ -339,7 +340,9 @@ class RoadRadioController extends Controller
                 'latitude' => $alert->latitude,
                 'longitude' => $alert->longitude,
                 'distance_km' => round($distKm, 1),
-                'audio_url' => $alert->audio_url,
+                'audio_url' => !empty($alert->audio_url)
+                    ? str_replace('https://twomo-api.onrender.com', rtrim(config('app.url'), '/'), $alert->audio_url)
+                    : null,
                 'audio_duration_sec' => $alert->audio_duration_sec,
                 'confirm_count' => $alert->confirm_count,
                 'clear_count' => $alert->clear_count,
@@ -399,7 +402,7 @@ class RoadRadioController extends Controller
                 @mkdir($destinationPath, 0777, true);
             }
             $file->move($destinationPath, $filename);
-            $audioUrl = 'https://twomo-api.onrender.com/uploads/road_radio/' . $filename;
+            $audioUrl = rtrim(config('app.url'), '/') . '/uploads/road_radio/' . $filename;
         }
 
         $alert = RoadRadioAlert::create([
@@ -417,23 +420,20 @@ class RoadRadioController extends Controller
             'expires_at' => now()->addMinutes($meta['ttl_minutes']),
         ]);
 
-        // Notify subscribed drivers behind this alert on the same corridor & direction via FCM
+        // Notify all subscribed drivers with Road Radio active on the same corridor (open or closed app)
         $corridorData = self::CORRIDORS[$corridor];
-        $expectedTravelBearing = $validated['direction'] === 'to_jordan'
-            ? $corridorData['bearing_to_jordan']
-            : fmod($corridorData['bearing_to_jordan'] + 180.0, 360.0);
 
         $activeSessions = RoadRadioSession::with('user')
             ->where('is_active', true)
             ->where('user_id', '!=', $user->id)
             ->where('corridor', $corridor)
-            ->where('direction', $validated['direction'])
             ->get();
 
+        $notifiedUserIds = [];
         $pushedCount = 0;
         foreach ($activeSessions as $session) {
             $recipient = $session->user;
-            if (!$recipient || empty($recipient->fcm_token)) {
+            if (!$recipient || in_array($recipient->id, $notifiedUserIds)) {
                 continue;
             }
             if ($session->last_latitude !== null && $session->last_longitude !== null) {
@@ -441,27 +441,26 @@ class RoadRadioController extends Controller
                 if ($distKm > 30.0) {
                     continue;
                 }
-                if ($distKm > 0.15) {
-                    $bearingToAlert = $this->bearingDeg((float) $session->last_latitude, (float) $session->last_longitude, $lat, $lng);
-                    if ($this->angleDiff($bearingToAlert, $expectedTravelBearing) > 100.0) {
-                        continue;
-                    }
-                }
             }
-            $sent = FcmService::sendToToken(
-                $recipient->fcm_token,
-                'تنبيه راديو الطريق: ' . $meta['label_ar'],
-                'منفذ ' . $corridorData['name_ar'] . ' — انتبه أمامك على الطريق',
-                [
+            $notifiedUserIds[] = $recipient->id;
+
+            // Saving to notifications table also dispatches FCM Push automatically via Notification::created
+            Notification::create([
+                'user_id' => $recipient->id,
+                'title' => 'تنبيه راديو الطريق: ' . $meta['label_ar'],
+                'body' => 'منفذ ' . $corridorData['name_ar'] . ' — انتبه أمامك على الطريق',
+                'type' => 'road_radio_alert',
+                'data' => [
                     'type' => 'road_radio_alert',
                     'alert_id' => $alert->id,
                     'corridor' => $corridor,
                     'direction' => $validated['direction'],
                     'alert_type' => $alert->alert_type,
                     'audio_url' => $alert->audio_url ?? '',
-                ]
-            );
-            if ($sent) {
+                ],
+                'is_read' => false,
+            ]);
+            if (!empty($recipient->fcm_token)) {
                 $pushedCount++;
             }
         }
@@ -476,7 +475,9 @@ class RoadRadioController extends Controller
                 'direction' => $alert->direction,
                 'alert_type' => $alert->alert_type,
                 'label_ar' => $meta['label_ar'],
-                'audio_url' => $alert->audio_url,
+                'audio_url' => !empty($alert->audio_url)
+                    ? str_replace('https://twomo-api.onrender.com', rtrim(config('app.url'), '/'), $alert->audio_url)
+                    : null,
                 'expires_at' => $alert->expires_at->toIso8601String(),
                 'minutes_left' => $meta['ttl_minutes'],
             ],
